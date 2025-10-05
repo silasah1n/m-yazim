@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Küçük M Harfi Yazı Öğrenme Sayfası</title>
+  <style>
+    @font-face {
+      font-family: 'Diktemel';
+      src: url('diktemel.ttf') format('truetype');
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Diktemel', sans-serif;
+      display: flex;
+      height: 100vh;
+      background-color: #f0f0f0;
+    }
+    .sidebar {
+      width: 25%;
+      background-color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 2px solid #ccc;
+    }
+    .video-box {
+      width: 90%;
+      height: 300px;
+      background-color: transparent;
+      border: 2px dashed #aaa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-box video {
+      background-color: transparent;
+    }
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .notebook {
+      width: 80%;
+      height: 400px;
+      position: relative;
+      border: 2px solid #ccc;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .background-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, #fff 50%, #faf9b4 50%);
+      z-index: 0;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+    .nav-buttons {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+    }
+    .nav-buttons button {
+      background-color: #2196f3;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .palette {
+      position: absolute;
+      right: 10px;
+      bottom: 20px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .color {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+    .eraser {
+      background-color: #eee;
+      border: 2px solid #ccc;
+      padding: 6px;
+      cursor: pointer;
+      font-size: 22px;
+      border-radius: 6px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .eraser.active {
+      background-color: #ffcccb;
+      border-color: #f44336;
+    }
+    .clear-all {
+      background-color: #eee;
+      border: 2px solid #ccc;
+      padding: 6px;
+      cursor: pointer;
+      font-size: 22px;
+      border-radius: 6px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-all:hover {
+      background-color: #ffebee;
+      border-color: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="video-box">
+      <video src="küçük-m.mp4" autoplay loop muted width="100%" height="100%" style="object-fit: contain; background-color: transparent;"></video>
+    </div>
+  </div>
+  <div class="main">
+    <div class="notebook">
+      <div class="background-layer"></div>
+      <canvas id="canvas"></canvas>
+    </div>
+    <div class="palette">
+      <div class="color" style="background-color: black;" data-color="black"></div>
+      <div class="color" style="background-color: red;" data-color="red"></div>
+      <div class="color" style="background-color: green;" data-color="green"></div>
+      <div class="color" style="background-color: blue;" data-color="blue"></div>
+      <div class="color" style="background-color: orange;" data-color="orange"></div>
+      <button class="eraser" id="eraser">🧽</button>
+      <button class="clear-all" id="clearAll">🧹</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let drawing = false;
+let currentColor = 'black';
+let erasing = false;
+let lastX = 0;
+let lastY = 0;
+
+function resizeCanvas() {
+  canvas.width = canvas.parentElement.clientWidth;
+  canvas.height = canvas.parentElement.clientHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+canvas.addEventListener('mousedown', (e) => {
+  drawing = true;
+  const rect = canvas.getBoundingClientRect();
+  lastX = e.clientX - rect.left;
+  lastY = e.clientY - rect.top;
+});
+
+canvas.addEventListener('mouseup', () => drawing = false);
+canvas.addEventListener('mouseout', () => drawing = false);
+
+canvas.addEventListener('mousemove', (e) => {
+  if (!drawing) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+  ctx.lineTo(x, y);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = erasing ? 20 : 8;
+  ctx.strokeStyle = erasing ? 'rgba(0,0,0,1)' : currentColor;
+  ctx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
+  ctx.stroke();
+
+  lastX = x;
+  lastY = y;
+});
+
+document.querySelectorAll('.color').forEach(btn => {
+  btn.addEventListener('click', () => {
+    currentColor = btn.dataset.color;
+    erasing = false;
+    ctx.globalCompositeOperation = 'source-over';
+    document.getElementById('eraser').classList.remove('active');
+  });
+});
+
+document.getElementById('eraser').addEventListener('click', () => {
+  erasing = !erasing;
+  document.getElementById('eraser').classList.toggle('active');
+});
+
+document.getElementById('clearAll').addEventListener('click', () => {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+});
+
+    
+  </script>
+</body>
+</html>

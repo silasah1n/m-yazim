@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+      <title>M harfi noktalı çizim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary: #006d77;
+      --primary-600: #005c64;
+      --bg: #f0f8ff;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    @font-face {
+      font-family: 'Diktemel';
+      src: url('diktemel.ttf') format('truetype');
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Diktemel', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg);
+      color: #0f172a;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 560px;
+      display: grid;
+      gap: 16px;
+      justify-items: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      padding: 16px 16px 20px;
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+
+    #canvasContainer {
+      position: relative;
+      width: 320px;
+      height: 360px;
+    }
+
+    canvas {
+      display: block;
+      width: 320px;
+      height: 320px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background-color: transparent;
+      touch-action: none;
+      cursor: crosshair;
+      background-size: contain;
+    }
+
+    .instructions {
+      text-align: center;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 16px;
+      min-height: 24px;
+    }
+
+    .arrow {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      user-select: none;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+      transform-origin: 10% 50%;
+      z-index: 10;
+    }
+
+    #arrow1, #arrow2, #arrow3, #arrow4 { display: none; }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .btn:hover { background: var(--primary-600); }
+
+    .success {
+      display: none;
+      background: #22c55e;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.35);
+      text-align: center;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      cursor: pointer;
+    }
+
+    .overlay-content {
+      text-align: center;
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      font-family: 'Diktemel', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .success-button {
+      background: #22c55e !important;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Diktemel', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+      position: relative;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .success-button:hover {
+      background: #16a34a !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <h1 class="title">M harfi noktalı çizim</h1>
+    <div class="card">
+      <div id="canvasContainer">
+        <img src="noktalı-m.jpeg" alt="Noktalı M harfi şablonu" style="position: absolute; top: 0; left: 0; width: 320px; height: 320px; z-index: 1; pointer-events: none; border-radius: 12px;">
+        <canvas id="drawCanvas" width="320" height="320" aria-label="M harfi noktalı çizim alanı" style="position: relative; z-index: 2;"></canvas>
+        <svg id="arrow1" class="arrow" viewBox="0 0 48 48" aria-hidden="true">
+          <g fill="none" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="24" x2="32" y2="24" />
+            <polyline points="24,16 32,24 24,32" />
+          </g>
+        </svg>
+        <svg id="arrow2" class="arrow" viewBox="0 0 48 48" aria-hidden="true">
+          <g fill="none" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="24" x2="32" y2="24" />
+            <polyline points="24,16 32,24 24,32" />
+          </g>
+        </svg>
+        <svg id="arrow3" class="arrow" viewBox="0 0 48 48" aria-hidden="true">
+          <g fill="none" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="24" x2="32" y2="24" />
+            <polyline points="24,16 32,24 24,32" />
+          </g>
+        </svg>
+        <svg id="arrow4" class="arrow" viewBox="0 0 48 48" aria-hidden="true">
+          <g fill="none" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="24" x2="32" y2="24" />
+            <polyline points="24,16 32,24 24,32" />
+          </g>
+        </svg>
+      </div>
+             <div id="instructions" class="instructions"></div>
+             <div class="controls">
+                   <button id="resetBtn" class="btn" type="button" aria-label="Yeniden başla">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Süpürge sapı -->
+              <path d="M12 4v16"/>
+              <!-- Süpürge fırçası -->
+              <rect x="6" y="18" width="12" height="2" rx="1"/>
+              <!-- Süpürge kılları -->
+              <line x1="7" y1="20" x2="7" y2="22"/>
+              <line x1="9" y1="20" x2="9" y2="22"/>
+              <line x1="11" y1="20" x2="11" y2="22"/>
+              <line x1="13" y1="20" x2="13" y2="22"/>
+              <line x1="15" y1="20" x2="15" y2="22"/>
+              <line x1="17" y1="20" x2="17" y2="22"/>
+            </svg>
+          </button>
+       </div>
+      <button id="successButton" class="success-button" style="display: none;" onclick="playSuccessAnimation()">🎊 BAŞARDIN 🎊</button>
+    </div>
+  </div>
+
+  <!-- Overlay Screen -->
+  <div id="overlay" class="overlay">
+    <div class="overlay-content">
+      M harfi noktalı yazımı başlatmak için tıklayın
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    const instructions = document.getElementById('instructions');
+    const overlay = document.getElementById('overlay');
+    const successButton = document.getElementById('successButton');
+    
+    // Ses dosyaları
+    const startAudio = new Audio('büyük-m-noktalı.mp3');
+    const successAudio = new Audio('başardın.mp4');
+
+    const arrows = {
+      1: document.getElementById('arrow1'),
+      2: document.getElementById('arrow2'),
+      3: document.getElementById('arrow3'),
+      4: document.getElementById('arrow4')
+    };
+
+    let currentStep = 1;
+    let isDrawing = false;
+    let currentPathPoints = [];
+
+    function setStrokeStyle() {
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+
+    const ARROW_IMAGE_BASE_DEG = 0;
+
+    function placeArrowAt(x1, y1, x2, y2, el, overrideDeg) {
+      const angleRad = Math.atan2(y2 - y1, x2 - x1);
+      const angleDeg = angleRad * 180 / Math.PI;
+      el.style.left = `${x1}px`;
+      el.style.top = `${y1}px`;
+      const rawDeg = typeof overrideDeg === 'number' ? overrideDeg : angleDeg;
+      const deg = rawDeg + ARROW_IMAGE_BASE_DEG;
+      el.style.transform = `translate(-10%, -50%) rotate(${deg}deg)`;
+      el.style.display = 'block';
+    }
+
+    // Noktalı M harfi segmentleri - 4 adım
+    const M_SEGMENTS = {
+    // Sol dikey çizgi
+    leftVertical: {
+        start: { x: 72, y: 70 },
+        end: { x: 72, y: 260 },
+        offset: 0
+    },
+         // Sol çapraz çizgi (üstten ortaya)
+     leftDiagonal: {
+         start: { x: 75, y: 70 },
+         end: { x: 162, y: 162 },
+         offset: 0
+     },
+         // Sağ çapraz çizgi (üstten ortaya)
+     rightDiagonal: {
+         start: { x: 248, y: 75 },
+         end: { x: 162, y: 162 },
+         offset: 0
+     },
+    // Sağ dikey çizgi
+    rightVertical: {
+        start: { x: 248, y: 75 },
+        end: { x: 248, y: 255 },
+        offset: 0
+    }
+};
+
+    const ARROW_OFFSETS = {
+      leftVertical:  { x: -35, y: 0 },  // 1. ok: 10px sağa kaydırıldı
+      leftDiagonal:  { x: 8, y: 8 },
+      rightDiagonal: { x: 2, y: -2 },   // 3. ok: aşağıya ve sola kaydırıldı
+      rightVertical: { x: 35, y: 0 }    // 4. ok: 10px sola kaydırıldı
+    };
+
+    function getShiftedSegment(seg) {
+      const vx = seg.end.x - seg.start.x;
+      const vy = seg.end.y - seg.start.y;
+      const len = Math.hypot(vx, vy) || 1;
+      const ux = vx / len;
+      const uy = vy / len;
+      const nx = -uy;
+      const ny = ux;
+      const o = seg.offset || 0;
+      return {
+        start: { x: seg.start.x + nx * o, y: seg.start.y + ny * o },
+        end:   { x: seg.end.x   + nx * o, y: seg.end.y   + ny * o }
+      };
+    }
+
+    function updateArrowsForStep(step) {
+      Object.values(arrows).forEach(img => { img.style.display = 'none'; });
+      
+      if (step === 1) {
+        const { start, end } = getShiftedSegment(M_SEGMENTS.leftVertical);
+        const offset = ARROW_OFFSETS.leftVertical;
+        placeArrowAt(start.x + offset.x, start.y + offset.y, end.x + offset.x, end.y + offset.y, arrows[1], 90);
+      } else if (step === 2) {
+        const { start, end } = getShiftedSegment(M_SEGMENTS.leftDiagonal);
+        const offset = ARROW_OFFSETS.leftDiagonal;
+        placeArrowAt(start.x + offset.x, start.y + offset.y, end.x + offset.x, end.y + offset.y, arrows[2], 45);
+      } else if (step === 3) {
+        const { start, end } = getShiftedSegment(M_SEGMENTS.rightDiagonal);
+        const offset = ARROW_OFFSETS.rightDiagonal;
+        placeArrowAt(start.x + offset.x, start.y + offset.y, end.x + offset.x, end.y + offset.y, arrows[3], 135);
+      } else if (step === 4) {
+        const { start, end } = getShiftedSegment(M_SEGMENTS.rightVertical);
+        const offset = ARROW_OFFSETS.rightVertical;
+        placeArrowAt(start.x + offset.x, start.y + offset.y, end.x + offset.x, end.y + offset.y, arrows[4], 90);
+      }
+    }
+
+    function updateStepUI() {
+      updateArrowsForStep(currentStep);
+    }
+
+    function showSuccess() {
+      successButton.style.display = 'block';
+      // Hide all arrows after success
+      Object.values(arrows).forEach(arrow => { arrow.style.display = 'none'; });
+      
+      // Başarı sesini çal
+      successAudio.play().catch(e => console.log('Ses çalınamadı:', e));
+    }
+
+    function playSuccessAnimation() {
+      // Başarı sesini tekrar çal
+      successAudio.play().catch(e => console.log('Ses çalınamadı:', e));
+    }
+
+    function resetCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      currentStep = 1;
+      completedSegments = [];
+      successButton.style.display = 'none';
+      updateStepUI();
+    }
+
+    function nextStep() {
+      if (currentStep < 4) {
+        currentStep += 1;
+        updateStepUI();
+      } else {
+        showSuccess();
+      }
+    }
+
+    function getCanvasPoint(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const x = evt.clientX - rect.left;
+      const y = evt.clientY - rect.top;
+      return { x, y };
+    }
+
+    function startDrawing(evt) {
+      isDrawing = true;
+      currentPathPoints = [];
+      setStrokeStyle();
+      canvas.setPointerCapture(evt.pointerId);
+    }
+
+    function continueDrawing(evt) {
+      if (!isDrawing) return;
+      const { x, y } = getCanvasPoint(evt);
+      
+      // Hedef segmenti al
+      let targetSegName;
+      if (currentStep === 1) targetSegName = 'leftVertical';
+      else if (currentStep === 2) targetSegName = 'leftDiagonal';
+      else if (currentStep === 3) targetSegName = 'rightDiagonal';
+      else if (currentStep === 4) targetSegName = 'rightVertical';
+      
+      const targetSeg = getShiftedSegment(M_SEGMENTS[targetSegName]);
+      
+      // Sadece hedef çizgiye yakın noktaları kabul et ve doğru yönde ilerleme kontrolü
+      if (isPointNearLine(x, y, targetSeg.start, targetSeg.end, 15) && 
+          isMovingInCorrectDirection(x, y, targetSeg)) {
+        currentPathPoints.push({ x, y });
+        
+        // Canvas'ı temizle ve önceki segmentleri geri yükle
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Tamamlanmış segmentleri çiz
+        completedSegments.forEach(seg => {
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.fillStyle = '#1d4ed8';
+          ctx.lineWidth = 20;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          
+          ctx.beginPath();
+          ctx.moveTo(seg.start.x, seg.start.y);
+          ctx.lineTo(seg.end.x, seg.end.y);
+          ctx.stroke();
+          ctx.fill();
+        });
+        
+        // Çizdiğiniz çizgiyi çiz
+        if (currentPathPoints.length > 1) {
+          ctx.strokeStyle = '#1d4ed8';
+          ctx.fillStyle = '#1d4ed8';
+          ctx.lineWidth = 20;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          
+          ctx.beginPath();
+          ctx.moveTo(currentPathPoints[0].x, currentPathPoints[0].y);
+          
+          for (let i = 1; i < currentPathPoints.length; i++) {
+            ctx.lineTo(currentPathPoints[i].x, currentPathPoints[i].y);
+          }
+          
+          ctx.stroke();
+          ctx.fill();
+        }
+      }
+    }
+    
+    function isMovingInCorrectDirection(x, y, targetSeg) {
+      if (currentPathPoints.length === 0) return true;
+      
+      const lastPoint = currentPathPoints[currentPathPoints.length - 1];
+      const dx = x - lastPoint.x;
+      const dy = y - lastPoint.y;
+      
+      // Çizginin yönünü hesapla
+      const lineDx = targetSeg.end.x - targetSeg.start.x;
+      const lineDy = targetSeg.end.y - targetSeg.start.y;
+      
+      // Nokta çizginin başlangıcına mı yakın, sonuna mı yakın?
+      const distToStart = Math.sqrt((x - targetSeg.start.x) ** 2 + (y - targetSeg.start.y) ** 2);
+      const distToEnd = Math.sqrt((x - targetSeg.end.x) ** 2 + (y - targetSeg.end.y) ** 2);
+      
+      // Eğer başlangıca yakınsa, başlangıçtan uzaklaşmalı
+      if (distToStart < distToEnd) {
+        const dotProduct = dx * lineDx + dy * lineDy;
+        return dotProduct > 0; // Pozitif ise doğru yönde
+      } else {
+        // Sonuna yakınsa, sona doğru gitmeli
+        const dotProduct = dx * lineDx + dy * lineDy;
+        return dotProduct > 0;
+      }
+    }
+    
+    function isPointNearLine(px, py, lineStart, lineEnd, threshold) {
+      const A = px - lineStart.x;
+      const B = py - lineStart.y;
+      const C = lineEnd.x - lineStart.x;
+      const D = lineEnd.y - lineStart.y;
+      
+      const dot = A * C + B * D;
+      const lenSq = C * C + D * D;
+      let param = -1;
+      if (lenSq !== 0) {
+        param = dot / lenSq;
+      }
+      
+      let xx, yy;
+      if (param < 0) {
+        xx = lineStart.x;
+        yy = lineStart.y;
+      } else if (param > 1) {
+        xx = lineEnd.x;
+        yy = lineEnd.y;
+      } else {
+        xx = lineStart.x + param * C;
+        yy = lineStart.y + param * D;
+      }
+      
+      const dx = px - xx;
+      const dy = py - yy;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      
+      // Daha sıkı kontrol - sadece çizgi üzerinde veya çok yakınında olan noktaları kabul et
+      return distance <= threshold && param >= 0 && param <= 1;
+    }
+
+    function endDrawing(evt) {
+      if (!isDrawing) return;
+      isDrawing = false;
+      canvas.releasePointerCapture(evt.pointerId);
+      
+      // Çizim tamamlanma oranını kontrol et
+      if (currentPathPoints.length > 10) {
+        const completionRatio = checkSegmentCompletion();
+        if (completionRatio > 0.6) { // %60'tan fazla tamamlanmışsa düzelt
+          setTimeout(() => {
+            drawCleanLetter();
+          }, 500);
+        }
+      }
+    }
+
+    function checkSegmentCompletion() {
+      let targetSegName;
+      if (currentStep === 1) targetSegName = 'leftVertical';
+      else if (currentStep === 2) targetSegName = 'leftDiagonal';
+      else if (currentStep === 3) targetSegName = 'rightDiagonal';
+      else if (currentStep === 4) targetSegName = 'rightVertical';
+      
+      const targetSeg = getShiftedSegment(M_SEGMENTS[targetSegName]);
+      
+      // Çizim yolunun toplam uzunluğunu hesapla
+      let drawnLength = 0;
+      for (let i = 1; i < currentPathPoints.length; i++) {
+        const dx = currentPathPoints[i].x - currentPathPoints[i-1].x;
+        const dy = currentPathPoints[i].y - currentPathPoints[i-1].y;
+        drawnLength += Math.sqrt(dx*dx + dy*dy);
+      }
+      
+      // Hedef segment uzunluğu
+      const targetLength = Math.sqrt(
+        Math.pow(targetSeg.end.x - targetSeg.start.x, 2) + 
+        Math.pow(targetSeg.end.y - targetSeg.start.y, 2)
+      );
+      
+      return drawnLength / targetLength;
+    }
+
+    let completedSegments = [];
+
+    function drawCleanLetter() {
+      // Önceki segmentleri geri yükle
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Tamamlanmış segmentleri çiz
+      completedSegments.forEach(seg => {
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.lineWidth = 20; // Çok kalın çizgi
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        
+        ctx.beginPath();
+        ctx.moveTo(seg.start.x, seg.start.y);
+        ctx.lineTo(seg.end.x, seg.end.y);
+        ctx.stroke();
+        ctx.fill(); // İçini de doldur
+      });
+      
+      // Yeni segmenti ekle
+      let targetSegName;
+      if (currentStep === 1) targetSegName = 'leftVertical';
+      else if (currentStep === 2) targetSegName = 'leftDiagonal';
+      else if (currentStep === 3) targetSegName = 'rightDiagonal';
+      else if (currentStep === 4) targetSegName = 'rightVertical';
+      
+      const newSeg = getShiftedSegment(M_SEGMENTS[targetSegName]);
+      
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.fillStyle = '#1d4ed8';
+      ctx.lineWidth = 20; // Çok kalın çizgi
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      
+      ctx.beginPath();
+      ctx.moveTo(newSeg.start.x, newSeg.start.y);
+      ctx.lineTo(newSeg.end.x, newSeg.end.y);
+      ctx.stroke();
+      ctx.fill(); // İçini de doldur
+      
+      // Tamamlanmış segmentlere ekle
+      completedSegments.push(newSeg);
+      
+      // Otomatik olarak bir sonraki adıma geç
+      setTimeout(() => {
+        if (currentStep < 4) {
+          currentStep += 1;
+          updateStepUI();
+        } else {
+          showSuccess();
+        }
+      }, 1000);
+    }
+
+    // Events
+    canvas.addEventListener('pointerdown', startDrawing);
+    canvas.addEventListener('pointermove', continueDrawing);
+    canvas.addEventListener('pointerup', endDrawing);
+    canvas.addEventListener('pointercancel', endDrawing);
+
+    // Overlay tıklama olayı
+    overlay.addEventListener('click', () => {
+      // İlk sesi çal
+      startAudio.play().catch(e => console.log('Ses çalınamadı:', e));
+      
+      overlay.classList.add('hidden');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetCanvas);
+
+    // Init
+    updateStepUI();
+    // Başlangıç talimatını göster
+    instructions.textContent = "Noktaları birleştirerek M harfini çiz";
+  </script>
+</body>
+</html>
